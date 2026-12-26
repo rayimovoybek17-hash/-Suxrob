@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Manzura uchun — Suxrobdan</title>
+  <title>Munis uchun — Shohdan</title>
   <style>
     :root {
       --bg: #000000;
@@ -267,39 +267,556 @@
         box-shadow: 0 0 42px rgba(255, 46, 124, 0.42), inset 0 0 22px rgba(255, 140, 185, 0.18);
       }
     }
+
+    /* Subtle action row below the letter */
+    .letter-actions {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      opacity: 0;
+      transition: opacity 0.65s ease;
+    }
+
+    .letter-actions .replay-link {
+      margin-top: 0;
+      opacity: 1;
+    }
+
+    .action-dot {
+      color: rgba(255, 190, 216, 0.25);
+      font-size: 11px;
+      user-select: none;
+    }
+
+    /* Photo Gallery under the love letter */
+    .gallery-section {
+      width: 100%;
+      max-width: 440px;
+      margin-top: 18px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .gallery-section.has-photos {
+      display: flex;
+    }
+
+    .gallery-title {
+      font-family: "Courier New", Consolas, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 200, 222, 0.68);
+    }
+
+    .gallery-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .gallery-grid.single {
+      grid-template-columns: minmax(0, 260px);
+      justify-content: center;
+    }
+
+    .photo-card {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 126, 179, 0.24);
+      background: rgba(18, 10, 16, 0.85);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .photo-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 136, 185, 0.58);
+    }
+
+    .photo-card img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-caption {
+      padding: 6px 8px 8px;
+      font-size: 12px;
+      line-height: 1.35;
+      color: rgba(242, 226, 234, 0.82);
+      text-align: center;
+      font-style: italic;
+    }
+
+    /* Top-right Admin button */
+    .top-admin-btn {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 65;
+      appearance: none;
+      border: 1px solid rgba(255, 136, 185, 0.3);
+      background: rgba(14, 8, 13, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: rgba(255, 212, 230, 0.85);
+      font-family: "Courier New", Consolas, monospace;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.15s;
+    }
+
+    .top-admin-btn:hover {
+      background: rgba(255, 42, 120, 0.22);
+      border-color: rgba(255, 155, 198, 0.75);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    /* Top-anchored Admin Overlay (Login + Dashboard) */
+    .admin-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(0, 0, 0, 0.76);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 54px 14px 20px;
+      overflow-y: auto;
+    }
+
+    .admin-overlay.open {
+      display: flex;
+    }
+
+    /* Admin Dashboard Panel (anchored at top inside overlay) */
+    .admin-panel {
+      width: 100%;
+      max-width: 440px;
+      padding: 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 126, 179, 0.35);
+      background: rgba(14, 8, 14, 0.96);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.82), inset 0 0 24px rgba(255, 46, 124, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-align: left;
+      font-family: "Courier New", Consolas, monospace;
+      flex-shrink: 0;
+    }
+
+    .admin-error {
+      font-size: 11px;
+      color: #ff8ca8;
+      min-height: 14px;
+    }
+
+    .pass-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .pass-wrap .admin-input {
+      padding-right: 48px;
+    }
+
+    .pass-toggle {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: rgba(255, 198, 222, 0.65);
+      font-family: inherit;
+      font-size: 10.5px;
+      cursor: pointer;
+    }
+
+    .pass-toggle:hover {
+      color: #fff;
+    }
+
+    .hidden-box {
+      display: none !important;
+    }
+
+    .admin-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      padding-bottom: 8px;
+    }
+
+    .admin-head h3 {
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #ffd0e2;
+      font-weight: 600;
+    }
+
+    .admin-close {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: rgba(240, 228, 234, 0.8);
+      font-family: inherit;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .admin-close:hover {
+      border-color: rgba(255, 126, 179, 0.6);
+      color: #fff;
+    }
+
+    .admin-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .admin-label {
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 190, 216, 0.7);
+    }
+
+    .admin-dropzone {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 16px 12px;
+      border-radius: 10px;
+      border: 1px dashed rgba(255, 126, 179, 0.45);
+      background: rgba(255, 42, 120, 0.06);
+      color: rgba(255, 228, 238, 0.9);
+      font-size: 11.5px;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .admin-dropzone:hover,
+    .admin-dropzone.drag {
+      background: rgba(255, 42, 120, 0.14);
+      border-color: rgba(255, 165, 200, 0.85);
+    }
+
+    .admin-dropzone input {
+      display: none;
+    }
+
+    .admin-input,
+    .admin-textarea {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      color: #f8eff3;
+      font-family: inherit;
+      font-size: 11.5px;
+      padding: 8px 10px;
+      outline: none;
+    }
+
+    .admin-textarea {
+      resize: vertical;
+      min-height: 62px;
+      line-height: 1.4;
+    }
+
+    .admin-input:focus,
+    .admin-textarea:focus {
+      border-color: rgba(255, 110, 168, 0.72);
+    }
+
+    .admin-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .admin-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 126, 179, 0.42);
+      background: rgba(255, 42, 120, 0.16);
+      color: #ffeaf2;
+      font-family: inherit;
+      font-size: 11px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .admin-btn:hover {
+      background: rgba(255, 42, 120, 0.3);
+      border-color: rgba(255, 176, 208, 0.8);
+    }
+
+    .admin-btn.secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.18);
+      color: rgba(235, 224, 230, 0.84);
+    }
+
+    .admin-btn.danger {
+      background: rgba(190, 24, 52, 0.18);
+      border-color: rgba(230, 60, 88, 0.45);
+      color: #ffd0d8;
+    }
+
+    .admin-thumbs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .admin-thumb {
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #080507;
+    }
+
+    .admin-thumb img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      display: block;
+    }
+
+    .admin-thumb button {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0, 0, 0, 0.78);
+      color: #ffb8d2;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .admin-thumb button:hover {
+      background: #d91c5c;
+      color: #fff;
+    }
+
+    .admin-status {
+      font-size: 10.5px;
+      color: rgba(210, 190, 200, 0.6);
+    }
+
+    /* Fullscreen Lightbox for Photos */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 24px;
+      z-index: 80;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: min(92vw, 520px);
+      max-height: 78vh;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 136, 185, 0.35);
+      box-shadow: 0 0 40px rgba(255, 42, 120, 0.2);
+    }
+
+    .lightbox-cap {
+      font-style: italic;
+      font-size: 15px;
+      color: #ffdce9;
+      text-align: center;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      background: rgba(20, 12, 18, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #fff;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
   <div class="app">
     <main class="stage-frame" id="stageFrame">
       <div class="canvas-wrap" id="canvasWrap">
-        <div class="headline">Haqiqiy gullar so'nadi. Bular esa yo'q.</div>
+        <div class="headline" id="headlineText">Haqiqiy gullar so'nadi. Bular esa yo'q.</div>
         <canvas id="scene"></canvas>
       </div>
 
-      <section class="letter-panel" id="letterPanel" aria-label="Suxrobning Manzuraga sevgi xati">
+      <section class="letter-panel" id="letterPanel" aria-label="Shohning Munisga sevgi xati">
         <div class="letter-divider"></div>
         <div class="letter-card">
-          <div class="letter-greeting" data-step="0">Azizam Manzura,</div>
-          <p class="letter-line" data-step="1">
+          <div class="letter-greeting" id="letterGreeting" data-step="0">Azizam Munis,</div>
+          <p class="letter-line" id="letterP1" data-step="1">
             Bu gullar hech qachon so'nmaydi — xuddi senga bo'lgan mehrim va muhabbatim kabi.
           </p>
-          <p class="letter-line" data-step="2">
+          <p class="letter-line" id="letterP2" data-step="2">
             Har bir kunim sening isming bilan yorishadi, har bir tabassuming qalbimga cheksiz iliqlik va baxtni olib keladi. Sen yonimda bo'lsang, oddiy lahzalar ham eng go'zal xotiraga aylanadi.
           </p>
-          <p class="letter-line" data-step="3">
+          <p class="letter-line" id="letterP3" data-step="3">
             Samimiyliging, mehribonliging va go'zal qalbing uchun rahmat. Nima bo'lishidan qat'i nazar, men seni doim qadrlayman va har doim yoningda bo'lishni istayman.
           </p>
-          <div class="letter-sign" data-step="4">— Doim sen bilan, Suxrob &#9829;</div>
+          <div class="letter-sign" id="letterSign" data-step="4">— Doim sen bilan, Shoh &#9829;</div>
         </div>
-        <button class="replay-link" id="btnReplay" type="button">↻ qaytadan ochish</button>
+
+        <div class="letter-actions" id="letterActions">
+          <button class="replay-link" id="btnReplay" type="button">↻ qaytadan ochish</button>
+          <span class="action-dot">•</span>
+          <button class="replay-link" id="btnHearts" type="button">♥ sertsa</button>
+        </div>
+
+        <!-- Photo gallery (shown below the letter when photos exist) -->
+        <div class="gallery-section" id="gallerySection">
+          <div class="gallery-title">&#9829; Bizning xotiralar &#9829;</div>
+          <div class="gallery-grid" id="galleryGrid"></div>
+        </div>
       </section>
     </main>
 
+    <!-- Top-right Admin button -->
+    <button class="top-admin-btn" id="btnAdmin" type="button">&#9881; Admin</button>
+
+    <!-- Top-anchored Admin Login & Dashboard Overlay -->
+    <div class="admin-overlay" id="adminOverlay">
+      <div class="admin-panel" id="adminPanel">
+        <div class="admin-head">
+          <h3 id="adminTitle">&#128274; Admin Kirish</h3>
+          <div class="admin-row">
+            <button class="admin-close hidden-box" id="btnAdminLogout" type="button">Chiqish</button>
+            <button class="admin-close" id="btnAdminClose" type="button">Yopish</button>
+          </div>
+        </div>
+
+        <!-- Login Form -->
+        <form class="admin-group" id="adminLoginBox" autocomplete="off">
+          <div class="admin-label">Login</div>
+          <input class="admin-input" id="loginUser" type="text" placeholder="Login kiriting..." required />
+          <div class="admin-label">Parol</div>
+          <div class="pass-wrap">
+            <input class="admin-input" id="loginPass" type="password" placeholder="Parol kiriting..." required />
+            <button class="pass-toggle" id="btnTogglePass" type="button">ko'r</button>
+          </div>
+          <div class="admin-error" id="loginError"></div>
+          <button class="admin-btn" type="submit">Kirish</button>
+        </form>
+
+        <!-- Dashboard Content (shown after login) -->
+        <div class="admin-group hidden-box" id="adminDashboardBox" style="gap:14px;">
+          <div class="admin-group">
+            <div class="admin-label">Rasm qo'shish</div>
+            <input class="admin-input" id="photoCaptionInput" type="text" maxlength="60" placeholder="Rasm izohi (ixtiyoriy)..." />
+            <label class="admin-dropzone" id="dropzone">
+              <input id="photoFileInput" type="file" accept="image/*" multiple />
+              <span>+ Rasm tanlang yoki shu yerga tashlang</span>
+              <span class="admin-status">Bir nechta rasm yuklash mumkin</span>
+            </label>
+            <div class="admin-thumbs" id="adminThumbs"></div>
+            <div class="admin-row">
+              <span class="admin-status" id="photoStatus">Saqlangan: 0 ta rasm</span>
+              <button class="admin-btn danger" id="btnClearPhotos" type="button" style="display:none;margin-left:auto;">Hammasini o'chirish</button>
+            </div>
+          </div>
+
+          <div class="admin-group">
+            <div class="admin-label">Sertsa (Yuraklar)</div>
+            <div class="admin-row">
+              <button class="admin-btn" id="btnToggleHearts" type="button">Yuraklar: Yoqilgan</button>
+              <button class="admin-btn secondary" id="btnBurstHearts" type="button">♥ Sertsa uchirish</button>
+            </div>
+          </div>
+
+          <div class="admin-group">
+            <div class="admin-label">Matnlarni tahrirlash</div>
+            <input class="admin-input" id="editTag" type="text" maxlength="20" placeholder="Yorliq matni..." />
+            <input class="admin-input" id="editHeadline" type="text" maxlength="60" placeholder="Yuqori sarlavha..." />
+            <input class="admin-input" id="editGreeting" type="text" maxlength="40" placeholder="Salomlashish..." />
+            <textarea class="admin-textarea" id="editP1" placeholder="1-xatboshi..."></textarea>
+            <textarea class="admin-textarea" id="editP2" placeholder="2-xatboshi..."></textarea>
+            <textarea class="admin-textarea" id="editP3" placeholder="3-xatboshi..."></textarea>
+            <input class="admin-input" id="editSign" type="text" maxlength="50" placeholder="Imzo..." />
+            <div class="admin-row">
+              <button class="admin-btn" id="btnSaveText" type="button">Saqlash</button>
+              <button class="admin-btn secondary" id="btnResetText" type="button">Dastlabkiga qaytarish</button>
+            </div>
+          </div>
+
+          <div class="admin-group">
+            <div class="admin-label">Login / Parolni o'zgartirish</div>
+            <input class="admin-input" id="newLoginInput" type="text" placeholder="Yangi login..." />
+            <input class="admin-input" id="newPassInput" type="password" placeholder="Yangi parol..." />
+            <button class="admin-btn secondary" id="btnSaveAuth" type="button">Login / Parolni yangilash</button>
+          </div>
+
+          <div class="admin-status" id="adminNotice">Rasmlar va o'zgarishlar brauzerda saqlanadi.</div>
+        </div>
+      </div>
+    </div>
+
     <!-- Single-button intro screen -->
     <div class="intro-overlay" id="introOverlay">
-      <div class="intro-to">Manzura uchun</div>
+      <div class="intro-to" id="introTo">Munis uchun</div>
       <button class="start-btn" id="startBtn" type="button">&#9829; Ochish</button>
+    </div>
+
+    <!-- Photo Lightbox -->
+    <div class="lightbox" id="lightbox">
+      <button class="lightbox-close" id="lightboxClose" type="button">&times;</button>
+      <img id="lightboxImg" alt="Xotira rasmi" />
+      <div class="lightbox-cap" id="lightboxCap"></div>
     </div>
   </div>
 
@@ -334,7 +851,17 @@
       petal:    [[198, 24, 86], [255, 124, 174]],
     };
 
-    const TAG_TEXT = "Manzura uchun";
+    let TAG_TEXT = "Munis uchun";
+
+    const DEFAULT_TEXT = {
+      tag: "Munis uchun",
+      headline: "Haqiqiy gullar so'nadi. Bular esa yo'q.",
+      greeting: "Azizam Munis,",
+      p1: "Bu gullar hech qachon so'nmaydi — xuddi senga bo'lgan mehrim va muhabbatim kabi.",
+      p2: "Har bir kunim sening isming bilan yorishadi, har bir tabassuming qalbimga cheksiz iliqlik va baxtni olib keladi. Sen yonimda bo'lsang, oddiy lahzalar ham eng go'zal xotiraga aylanadi.",
+      p3: "Samimiyliging, mehribonliging va go'zal qalbing uchun rahmat. Nima bo'lishidan qat'i nazar, men seni doim qadrlayman va har doim yoningda bo'lishni istayman.",
+      sign: "— Doim sen bilan, Shoh ♥",
+    };
 
     // Deterministic seeded PRNG
     let rngState = 20261226;
@@ -853,7 +1380,75 @@
     const introOverlay = document.getElementById("introOverlay");
     const startBtn = document.getElementById("startBtn");
     const replayBtn = document.getElementById("btnReplay");
+    const letterActions = document.getElementById("letterActions");
     const letterSteps = Array.from(document.querySelectorAll("[data-step]"));
+
+    // ------------------------------------------------------------------
+    // Floating & Burst Hearts ("sertsa")
+    // ------------------------------------------------------------------
+    const STORAGE_PHOTOS_KEY = "munis_shoh_photos_v1";
+    const STORAGE_TEXT_KEY = "munis_shoh_text_v1";
+    const STORAGE_HEARTS_KEY = "munis_shoh_hearts_v1";
+
+    let heartsEnabled = localStorage.getItem(STORAGE_HEARTS_KEY) !== "0";
+    const ambientHearts = [];
+    const burstHearts = [];
+
+    function spawnAmbientHeart(randomY) {
+      return {
+        x: rrange(0.05, 0.95), // normalized width
+        y: randomY ? rrange(0.05, 1.05) : rrange(1.02, 1.18),
+        size: rrange(6, 15),
+        speed: rrange(0.032, 0.075),
+        swayAmp: rrange(0.012, 0.038),
+        swayFreq: rrange(0.9, 2.1),
+        phase: rand() * Math.PI * 2,
+        rot: rrange(-0.35, 0.35),
+        alpha: rrange(0.28, 0.72),
+        color: rand() > 0.45 ? [255, 58, 128] : (rand() > 0.4 ? [255, 134, 184] : [230, 32, 82]),
+      };
+    }
+
+    for (let i = 0; i < 20; i++) {
+      ambientHearts.push(spawnAmbientHeart(true));
+    }
+
+    function triggerHeartBurst(count = 26) {
+      const originX = W * 0.5;
+      const originY = H * 0.52;
+      for (let i = 0; i < count; i++) {
+        const ang = rrange(-Math.PI * 0.92, -Math.PI * 0.08);
+        const spd = rrange(75, 220);
+        burstHearts.push({
+          x: originX + rrange(-32, 32),
+          y: originY + rrange(-20, 20),
+          vx: Math.cos(ang) * spd + rrange(-40, 40),
+          vy: Math.sin(ang) * spd - rrange(20, 65),
+          size: rrange(7, 17),
+          life: 1,
+          decay: rrange(0.42, 0.78),
+          rot: rrange(-0.4, 0.4),
+          drot: rrange(-1.4, 1.4),
+          color: rand() > 0.5 ? [255, 52, 128] : [255, 152, 198],
+        });
+      }
+    }
+
+    function drawHeartShape(c, x, y, size, rot, color, alpha) {
+      c.save();
+      c.translate(x, y);
+      c.rotate(rot);
+      c.globalAlpha = clamp(alpha, 0, 1);
+      c.fillStyle = `rgb(${color[0]},${color[1]},${color[2]})`;
+      const s = size * 0.5;
+      c.beginPath();
+      c.moveTo(0, s * 0.85);
+      c.bezierCurveTo(-s * 1.65, -s * 0.2, -s * 1.35, -s * 1.45, 0, -s * 0.52);
+      c.bezierCurveTo(s * 1.35, -s * 1.45, s * 1.65, -s * 0.2, 0, s * 0.85);
+      c.closePath();
+      c.fill();
+      c.restore();
+    }
 
     let started = false;
     let bloomStart = 0;
@@ -884,12 +1479,12 @@
     function startLetterReveal() {
       clearRevealTimers();
       letterSteps.forEach((el) => el.classList.remove("reveal"));
-      replayBtn.style.opacity = "0";
+      letterActions.style.opacity = "0";
       const delays = [250, 650, 1150, 1700, 2250];
       letterSteps.forEach((el, idx) => {
         revealTimers.push(setTimeout(() => el.classList.add("reveal"), delays[idx] || 400 + idx * 450));
       });
-      revealTimers.push(setTimeout(() => { replayBtn.style.opacity = "1"; }, 2700));
+      revealTimers.push(setTimeout(() => { letterActions.style.opacity = "1"; }, 2600));
     }
 
     function triggerExperience() {
@@ -902,6 +1497,7 @@
       targetZoom = 1;
       resize();
       startLetterReveal();
+      if (heartsEnabled) triggerHeartBurst(28);
     }
 
     startBtn.addEventListener("click", triggerExperience);
@@ -911,6 +1507,7 @@
       targetPitch = 0;
       targetZoom = 1;
       startLetterReveal();
+      if (heartsEnabled) triggerHeartBurst(22);
     });
 
     // Interactive orbit & zoom
@@ -1073,7 +1670,7 @@
         }
         ctx.globalAlpha = 1;
 
-        // Hanging tag ("Manzura uchun")
+        // Hanging tag ("Munis uchun")
         const tagFade = easeOutCubic(clamp((bloomRaw - 0.52) / 0.45, 0, 1));
         if (tagFade > 0.02) {
           const knot = { x: 8, y: 95, z: 38 };
@@ -1177,9 +1774,387 @@
       }
       ctx.globalAlpha = 1;
 
+      // Ambient floating hearts ("sertsa")
+      if (heartsEnabled) {
+        for (let i = 0; i < ambientHearts.length; i++) {
+          const h = ambientHearts[i];
+          h.y -= h.speed * dt;
+          if (h.y < -0.08) {
+            ambientHearts[i] = spawnAmbientHeart(false);
+            continue;
+          }
+          const hx = (h.x + Math.sin(now * 0.001 * h.swayFreq + h.phase) * h.swayAmp) * W;
+          const hy = h.y * H;
+          const fade = Math.min(1, h.y * 5) * Math.min(1, (1.06 - h.y) * 5);
+          const pulse = 0.9 + 0.12 * Math.sin(now * 0.004 + h.phase);
+          drawHeartShape(ctx, hx, hy, h.size * pulse, h.rot + Math.sin(now * 0.0015 + h.phase) * 0.14, h.color, h.alpha * fade * (started ? 1 : 0.65));
+        }
+      }
+
+      // Burst hearts on open / click
+      for (let i = burstHearts.length - 1; i >= 0; i--) {
+        const b = burstHearts[i];
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.vy += 120 * dt;
+        b.rot += b.drot * dt;
+        b.life -= b.decay * dt;
+        if (b.life <= 0) {
+          burstHearts.splice(i, 1);
+          continue;
+        }
+        drawHeartShape(ctx, b.x, b.y, b.size * (0.65 + 0.35 * b.life), b.rot, b.color, b.life * 0.95);
+      }
+
       ctx.restore();
       requestAnimationFrame(draw);
     }
+
+    // ------------------------------------------------------------------
+    // Photo Gallery & Admin Dashboard (localStorage-backed)
+    // ------------------------------------------------------------------
+    const headlineTextEl = document.getElementById("headlineText");
+    const introToEl = document.getElementById("introTo");
+    const letterGreetingEl = document.getElementById("letterGreeting");
+    const letterP1El = document.getElementById("letterP1");
+    const letterP2El = document.getElementById("letterP2");
+    const letterP3El = document.getElementById("letterP3");
+    const letterSignEl = document.getElementById("letterSign");
+
+    const gallerySection = document.getElementById("gallerySection");
+    const galleryGrid = document.getElementById("galleryGrid");
+    const adminPanel = document.getElementById("adminPanel");
+    const adminThumbs = document.getElementById("adminThumbs");
+    const photoStatus = document.getElementById("photoStatus");
+    const btnClearPhotos = document.getElementById("btnClearPhotos");
+    const photoCaptionInput = document.getElementById("photoCaptionInput");
+    const photoFileInput = document.getElementById("photoFileInput");
+    const dropzone = document.getElementById("dropzone");
+    const btnToggleHearts = document.getElementById("btnToggleHearts");
+    const adminNotice = document.getElementById("adminNotice");
+
+    const editTag = document.getElementById("editTag");
+    const editHeadline = document.getElementById("editHeadline");
+    const editGreeting = document.getElementById("editGreeting");
+    const editP1 = document.getElementById("editP1");
+    const editP2 = document.getElementById("editP2");
+    const editP3 = document.getElementById("editP3");
+    const editSign = document.getElementById("editSign");
+
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+    const lightboxCap = document.getElementById("lightboxCap");
+
+    let photos = [];
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_PHOTOS_KEY) || "[]");
+      if (Array.isArray(saved)) photos = saved;
+    } catch { photos = []; }
+
+    let customText = { ...DEFAULT_TEXT };
+    try {
+      const savedText = JSON.parse(localStorage.getItem(STORAGE_TEXT_KEY) || "null");
+      if (savedText && typeof savedText === "object") customText = { ...DEFAULT_TEXT, ...savedText };
+    } catch {}
+
+    function setNotice(msg) {
+      adminNotice.textContent = msg;
+    }
+
+    function applyText() {
+      TAG_TEXT = customText.tag || DEFAULT_TEXT.tag;
+      introToEl.textContent = TAG_TEXT;
+      headlineTextEl.textContent = customText.headline || DEFAULT_TEXT.headline;
+      letterGreetingEl.textContent = customText.greeting || DEFAULT_TEXT.greeting;
+      letterP1El.textContent = customText.p1 || DEFAULT_TEXT.p1;
+      letterP2El.textContent = customText.p2 || DEFAULT_TEXT.p2;
+      letterP3El.textContent = customText.p3 || DEFAULT_TEXT.p3;
+      letterSignEl.textContent = customText.sign || DEFAULT_TEXT.sign;
+
+      editTag.value = customText.tag;
+      editHeadline.value = customText.headline;
+      editGreeting.value = customText.greeting;
+      editP1.value = customText.p1;
+      editP2.value = customText.p2;
+      editP3.value = customText.p3;
+      editSign.value = customText.sign;
+    }
+
+    function savePhotos() {
+      try {
+        localStorage.setItem(STORAGE_PHOTOS_KEY, JSON.stringify(photos));
+        return true;
+      } catch {
+        setNotice("Xotira to'ldi! Eski rasmni o'chiring yoki kichikroq rasm qo'shing.");
+        return false;
+      }
+    }
+
+    function renderPhotos() {
+      gallerySection.classList.toggle("has-photos", photos.length > 0);
+      galleryGrid.classList.toggle("single", photos.length === 1);
+      galleryGrid.innerHTML = "";
+      adminThumbs.innerHTML = "";
+
+      photos.forEach((ph, idx) => {
+        const card = document.createElement("div");
+        card.className = "photo-card";
+        const img = document.createElement("img");
+        img.src = ph.src;
+        img.alt = ph.caption || "Xotira rasmi";
+        card.appendChild(img);
+        if (ph.caption) {
+          const cap = document.createElement("div");
+          cap.className = "photo-caption";
+          cap.textContent = ph.caption;
+          card.appendChild(cap);
+        }
+        card.addEventListener("click", () => {
+          lightboxImg.src = ph.src;
+          lightboxCap.textContent = ph.caption || "";
+          lightbox.classList.add("open");
+        });
+        galleryGrid.appendChild(card);
+
+        const th = document.createElement("div");
+        th.className = "admin-thumb";
+        const ti = document.createElement("img");
+        ti.src = ph.src;
+        ti.alt = ph.caption || "Rasm";
+        const del = document.createElement("button");
+        del.type = "button";
+        del.textContent = "×";
+        del.title = "O'chirish";
+        del.addEventListener("click", () => {
+          photos.splice(idx, 1);
+          savePhotos();
+          renderPhotos();
+          setNotice("Rasm o'chirildi.");
+        });
+        th.appendChild(ti);
+        th.appendChild(del);
+        adminThumbs.appendChild(th);
+      });
+
+      photoStatus.textContent = `Saqlangan: ${photos.length} ta rasm`;
+      btnClearPhotos.style.display = photos.length > 0 ? "inline-flex" : "none";
+    }
+
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const maxDim = 900;
+            let w = img.width, h = img.height;
+            if (Math.max(w, h) > maxDim) {
+              const sc = maxDim / Math.max(w, h);
+              w = Math.round(w * sc);
+              h = Math.round(h * sc);
+            }
+            const c = document.createElement("canvas");
+            c.width = w;
+            c.height = h;
+            const g = c.getContext("2d");
+            g.drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL("image/jpeg", 0.8));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleFiles(fileList) {
+      const files = Array.from(fileList || []).filter((f) => f.type.startsWith("image/"));
+      if (!files.length) return;
+      const cap = photoCaptionInput.value.trim();
+      let added = 0;
+      for (const f of files) {
+        try {
+          const dataUrl = await compressImageFile(f);
+          photos.push({ src: dataUrl, caption: cap });
+          if (!savePhotos()) {
+            photos.pop();
+            break;
+          }
+          added++;
+        } catch {
+          setNotice("Rasmni o'qib bo'lmadi.");
+        }
+      }
+      if (added > 0) {
+        photoCaptionInput.value = "";
+        renderPhotos();
+        setNotice(`${added} ta rasm qo'shildi va saqlandi.`);
+        if (heartsEnabled) triggerHeartBurst(16);
+      }
+      photoFileInput.value = "";
+    }
+
+    photoFileInput.addEventListener("change", (e) => handleFiles(e.target.files));
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("drag");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("drag");
+      handleFiles(e.dataTransfer.files);
+    });
+
+    btnClearPhotos.addEventListener("click", () => {
+      photos = [];
+      savePhotos();
+      renderPhotos();
+      setNotice("Barcha rasmlar o'chirildi.");
+    });
+
+    function updateHeartsBtn() {
+      btnToggleHearts.textContent = heartsEnabled ? "Yuraklar: Yoqilgan" : "Yuraklar: O'chirilgan";
+    }
+
+    btnToggleHearts.addEventListener("click", () => {
+      heartsEnabled = !heartsEnabled;
+      localStorage.setItem(STORAGE_HEARTS_KEY, heartsEnabled ? "1" : "0");
+      updateHeartsBtn();
+      setNotice(heartsEnabled ? "Sertsa animatsiyasi yoqildi." : "Sertsa animatsiyasi o'chirildi.");
+    });
+
+    document.getElementById("btnBurstHearts").addEventListener("click", () => triggerHeartBurst(34));
+    document.getElementById("btnHearts").addEventListener("click", () => triggerHeartBurst(30));
+
+    // Admin Auth (login + password)
+    const STORAGE_AUTH_KEY = "munis_shoh_auth_v1";
+    const SESSION_AUTH_KEY = "munis_shoh_session_v1";
+    const DEFAULT_AUTH = { user: "shoh", pass: "munis123" };
+
+    let adminAuth = { ...DEFAULT_AUTH };
+    try {
+      const savedAuth = JSON.parse(localStorage.getItem(STORAGE_AUTH_KEY) || "null");
+      if (savedAuth && savedAuth.user && savedAuth.pass) adminAuth = savedAuth;
+    } catch {}
+
+    let isAdminLoggedIn = sessionStorage.getItem(SESSION_AUTH_KEY) === "1";
+
+    const adminOverlay = document.getElementById("adminOverlay");
+    const adminTitle = document.getElementById("adminTitle");
+    const adminLoginBox = document.getElementById("adminLoginBox");
+    const adminDashboardBox = document.getElementById("adminDashboardBox");
+    const btnAdminLogout = document.getElementById("btnAdminLogout");
+    const loginUser = document.getElementById("loginUser");
+    const loginPass = document.getElementById("loginPass");
+    const loginError = document.getElementById("loginError");
+    const btnTogglePass = document.getElementById("btnTogglePass");
+    const newLoginInput = document.getElementById("newLoginInput");
+    const newPassInput = document.getElementById("newPassInput");
+
+    function syncAdminView() {
+      if (isAdminLoggedIn) {
+        adminTitle.textContent = "⚙ Admin Dashboard";
+        adminLoginBox.classList.add("hidden-box");
+        adminDashboardBox.classList.remove("hidden-box");
+        btnAdminLogout.classList.remove("hidden-box");
+      } else {
+        adminTitle.textContent = "🔒 Admin Kirish";
+        adminLoginBox.classList.remove("hidden-box");
+        adminDashboardBox.classList.add("hidden-box");
+        btnAdminLogout.classList.add("hidden-box");
+      }
+    }
+
+    document.getElementById("btnAdmin").addEventListener("click", () => {
+      syncAdminView();
+      loginError.textContent = "";
+      adminOverlay.classList.add("open");
+      if (!isAdminLoggedIn) setTimeout(() => loginUser.focus(), 50);
+    });
+
+    document.getElementById("btnAdminClose").addEventListener("click", () => {
+      adminOverlay.classList.remove("open");
+    });
+
+    adminOverlay.addEventListener("click", (e) => {
+      if (e.target === adminOverlay) adminOverlay.classList.remove("open");
+    });
+
+    btnTogglePass.addEventListener("click", () => {
+      const show = loginPass.type === "password";
+      loginPass.type = show ? "text" : "password";
+      btnTogglePass.textContent = show ? "yashir" : "ko'r";
+    });
+
+    adminLoginBox.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const u = loginUser.value.trim();
+      const p = loginPass.value;
+      if (u === adminAuth.user && p === adminAuth.pass) {
+        isAdminLoggedIn = true;
+        sessionStorage.setItem(SESSION_AUTH_KEY, "1");
+        loginError.textContent = "";
+        loginPass.value = "";
+        syncAdminView();
+      } else {
+        loginError.textContent = "Login yoki parol noto'g'ri!";
+      }
+    });
+
+    btnAdminLogout.addEventListener("click", () => {
+      isAdminLoggedIn = false;
+      sessionStorage.removeItem(SESSION_AUTH_KEY);
+      loginUser.value = "";
+      loginPass.value = "";
+      syncAdminView();
+    });
+
+    document.getElementById("btnSaveAuth").addEventListener("click", () => {
+      const nu = newLoginInput.value.trim();
+      const np = newPassInput.value;
+      if (nu.length < 3 || np.length < 4) {
+        setNotice("Login kamida 3, parol kamida 4 belgi bo'lsin.");
+        return;
+      }
+      adminAuth = { user: nu, pass: np };
+      try { localStorage.setItem(STORAGE_AUTH_KEY, JSON.stringify(adminAuth)); } catch {}
+      newLoginInput.value = "";
+      newPassInput.value = "";
+      setNotice("Yangi login va parol saqlandi!");
+    });
+
+    document.getElementById("btnSaveText").addEventListener("click", () => {
+      customText = {
+        tag: editTag.value.trim() || DEFAULT_TEXT.tag,
+        headline: editHeadline.value.trim() || DEFAULT_TEXT.headline,
+        greeting: editGreeting.value.trim() || DEFAULT_TEXT.greeting,
+        p1: editP1.value.trim() || DEFAULT_TEXT.p1,
+        p2: editP2.value.trim() || DEFAULT_TEXT.p2,
+        p3: editP3.value.trim() || DEFAULT_TEXT.p3,
+        sign: editSign.value.trim() || DEFAULT_TEXT.sign,
+      };
+      try { localStorage.setItem(STORAGE_TEXT_KEY, JSON.stringify(customText)); } catch {}
+      applyText();
+      setNotice("Matnlar saqlandi!");
+    });
+
+    document.getElementById("btnResetText").addEventListener("click", () => {
+      customText = { ...DEFAULT_TEXT };
+      try { localStorage.removeItem(STORAGE_TEXT_KEY); } catch {}
+      applyText();
+      setNotice("Matnlar dastlabki holatga qaytarildi.");
+    });
+
+    document.getElementById("lightboxClose").addEventListener("click", () => lightbox.classList.remove("open"));
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) lightbox.classList.remove("open");
+    });
+
+    applyText();
+    renderPhotos();
+    updateHeartsBtn();
 
     requestAnimationFrame(draw);
   })();
